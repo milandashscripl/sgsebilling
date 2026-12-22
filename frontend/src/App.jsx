@@ -463,6 +463,7 @@ function AuthenticatedApp({ user, setUser, logout }) {
       <div className="dashboard-shell">
         {sidebarOpen && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={closeSidebar} />}
         <aside className={`sidebar ${user.role === 'caller' ? 'caller-sidebar' : ''} ${sidebarOpen ? 'sidebar-open' : ''}`}>
+          <button className="sidebar-close" type="button" aria-label="Close navigation" onClick={closeSidebar}>×</button>
           <div className="sidebar-brand">
             {user.shopLogoUrl ? <img src={user.shopLogoUrl} alt={user.shopName || 'Shop logo'} style={{ width: 36, height: 36, borderRadius: 10, objectFit: 'cover' }} /> : <span className="sidebar-brand-mark">{(user.shopName || 'SG').slice(0, 2).toUpperCase()}</span>}
             <div>

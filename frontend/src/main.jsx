@@ -6,6 +6,7 @@ import './styles.css';
 import './animations.css';
 import './pro-ui.css';
 import './solar-premium.css';
+import './fiery-workspace.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
