@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import './animations.css';
 import './premium-unified.css';
+import './app-shell-redesign.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
