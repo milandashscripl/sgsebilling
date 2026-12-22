@@ -18,7 +18,8 @@ const allowedOrigins = [
   'https://sgsebilling.onrender.com',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
-  'http://localhost:3000'
+  'http://localhost:3000',
+  ...String(process.env.ALLOWED_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean)
 ];
 
 app.use(cors({
@@ -27,9 +28,10 @@ app.use(cors({
       return callback(null, true);
     }
     return callback(new Error(`CORS origin not allowed: ${origin}`));
-  }
+  },
+  credentials: true
 }));
-app.options('*', cors({ origin: allowedOrigins }));
+app.options('*', cors({ origin: allowedOrigins, credentials: true }));
 const PORT = Number(process.env.PORT || 5001);
 const mongoUri = process.env.MONGODB_URI || (process.env.MONGODB_USERNAME && process.env.MONGODB_PASSWORD
   ? `mongodb+srv://${encodeURIComponent(process.env.MONGODB_USERNAME)}:${encodeURIComponent(process.env.MONGODB_PASSWORD)}@cluster0.vfl7zua.mongodb.net`
@@ -129,7 +131,8 @@ const connectToDatabase = async () => {
 
   try {
     if (mongoose.connection.readyState === 1) {
-      const adminEmail = 'suryagharsolarenergy@gmail.com';
+      const adminEmail = process.env.ADMIN_EMAIL || 'suryagharsolarenergy@gmail.com';
+      const adminPassword = process.env.ADMIN_PASSWORD || '123456';
       const existingAdmin = await User.findOne({ email: adminEmail });
       if (existingAdmin) {
         if (existingAdmin.role !== 'admin') {
@@ -137,21 +140,24 @@ const connectToDatabase = async () => {
           await existingAdmin.save();
         }
       } else {
-        const hashed = await bcrypt.hash('123456', 10);
+        const hashed = await bcrypt.hash(adminPassword, 10);
         await User.create({
-          name: 'Surya Ghar Solar Energy',
+          name: process.env.ADMIN_NAME || 'Surya Ghar Solar Energy',
           email: adminEmail,
           password: hashed,
           role: 'admin'
         });
       }
       const callers = await User.find({ role: 'caller' });
-      const callerPassword = await bcrypt.hash('123456', 10);
-      for (const caller of callers) {
-        const callerId = String(caller.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (callerId) caller.email = `${callerId}@gmail.com`;
-        caller.password = callerPassword;
-        await caller.save();
+      const callerPassword = process.env.CALLER_PASSWORD;
+      if (callerPassword) {
+        const callerPasswordHash = await bcrypt.hash(callerPassword, 10);
+        for (const caller of callers) {
+          const callerId = String(caller.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (callerId && !caller.email) caller.email = `${callerId}@gmail.com`;
+          caller.password = callerPasswordHash;
+          await caller.save();
+        }
       }
     } else {
       await authStore.seedDefaultAdmin();

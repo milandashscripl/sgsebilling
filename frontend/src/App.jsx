@@ -13,7 +13,17 @@ import * as XLSX from 'xlsx';
 
 const API = API_BASE_URL;
 
-const api = axios.create({ baseURL: API });
+const api = axios.create({ baseURL: API, timeout: 8000 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.code === 'ECONNABORTED') {
+      error.message = 'The server is taking longer than expected to respond.';
+    }
+    return Promise.reject(error);
+  }
+);
 
 const emptyItemForm = {
   name: '',
